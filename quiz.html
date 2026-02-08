@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>城市路燈規劃師</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2; /* 藍色主色調 */
+            --secondary-color: #f5f5f5;
+            --text-color: #333;
+            --accent-color: #ff9f43; /* 橘色點綴 */
+        }
+
+        body {
+            font-family: '微軟正黑體', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #eef2f3;
+            background-image: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .container {
+            background-color: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+            width: 90%;
+            max-width: 500px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 標題樣式 */
+        h1 { 
+            margin-bottom: 0.5rem; 
+            font-size: 2rem; 
+            color: var(--primary-color);
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        /* 設計者樣式 */
+        .designer {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 2rem;
+            font-weight: 500;
+            border-bottom: 2px solid #eee;
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+
+        h2 { font-size: 1.5rem; margin-bottom: 1.5rem; line-height: 1.4; }
+        
+        input[type="text"] {
+            padding: 15px;
+            width: 80%;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary-color);
+        }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s, box-shadow 0.2s;
+            margin: 8px;
+            width: 100%;
+            max-width: 320px;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        button:hover { 
+            background-color: #357abd; 
+            box-shadow: 0 6px 8px rgba(0,0,0,0.15);
+        }
+        
+        button:active { transform: scale(0.98); }
+
+        .option-btn {
+            display: block;
+            margin: 15px auto;
+            background-color: white;
+            color: var(--text-color);
+            border: 2px solid var(--primary-color);
+        }
+
+        .option-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .hidden { display: none; }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+            font-weight: bold;
+            color: #555;
+            font-size: 1rem;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .result-card {
+            background-color: #f9f9f9;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 20px;
+            border: 1px solid #eee;
+        }
+
+        .result-item {
+            margin: 15px 0;
+            font-size: 1.3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #ddd;
+            padding-bottom: 5px;
+        }
+        
+        .highlight {
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+        
+        /* 裝飾性背景圖標（選用） */
+        .icon-bg {
+            font-size: 5rem;
+            color: rgba(0,0,0,0.03);
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            z-index: 0;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="icon-bg">💡</div>
+        
+        <div id="start-screen">
+            <h1>城市路燈規劃師</h1>
+            <div class="designer">張雯秋老師設計</div>
+            <br>
+            <input type="text" id="username" placeholder="請輸入規劃師姓名" autocomplete="off">
+            <br>
+            <button onclick="startQuiz()">開始挑戰</button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="stats">
+                <span id="question-count">題目: 1/10</span>
+                <span>⏱️ <span id="timer">0</span> 秒</span>
+            </div>
+            <h2 id="question-text">題目載入中...</h2>
+            <div id="options-container">
+                <button class="option-btn" onclick="checkAnswer('個數')">個數</button>
+                <button class="option-btn" onclick="checkAnswer('一樣')">一樣</button>
+                <button class="option-btn" onclick="checkAnswer('間隔')">間隔</button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <h1>城市路燈規劃完成</h1>
+            <div class="result-card">
+                <div class="result-item"><span>規劃師</span> <span id="result-name" class="highlight"></span></div>
+                <div class="result-item"><span>得分</span> <span id="result-score" class="highlight"></span> 分</div>
+                <div class="result-item"><span>耗時</span> <span id="result-time" class="highlight"></span> 秒</div>
+            </div>
+            <br>
+            <button onclick="location.reload()">重新挑戰</button>
+        </div>
+    </div>
+
+    <script>
+        // 題庫設計：根據要求，前4類題型（兩端都有/兩端都無）比例較高
+        // 1-4題的題目已加強權重
+        
+        const rawQuestions = [
+            // --- 類別 1-4 (加強比重) ---
+            { q: "在一條筆直道路上「兩端都要設置」路燈，請問【個數】和【間隔數】相比，誰比較多？", a: "個數" },
+            { q: "由於預算考量，決定「兩端都不設置」路燈，請問此時【間隔數】和【個數】誰比較多？", a: "間隔" },
+            { q: "設計圖要求「兩端都要設置」，請問誰的數量比較【少】？", a: "間隔" },
+            { q: "若規定「兩端都不設置」，請問誰的數量比較【少】？", a: "個數" },
+            { q: "這條路規定「頭尾都要有燈」，請問路燈個數與間隔數誰多？", a: "個數" }, 
+            { q: "兩面牆壁之間放路燈（兩端都不放），誰的數量比較多？", a: "間隔" }, 
+            { q: "起點和終點都要裝路燈，請問是間隔比較多還是路燈比較多？", a: "個數" },
+            { q: "路燈設置條件為「兩端都無」，請問哪個數量比較少？", a: "個數" }, 
+            
+            // --- 其他題型 (5-8) ---
+            { q: "若採用「一端設置、一端不設置」的方式，請問誰比較多？", a: "一樣" },
+            { q: "在一個「圓形」的池塘周圍設置路燈，請問誰比較多？", a: "一樣" },
+            { q: "圍繞著封閉的操場跑道設燈，請問個數與間隔誰比較少？", a: "一樣" },
+            { q: "筆直道路上，起點有燈但終點沒燈，兩者數量相比為何？", a: "一樣" },
+            { q: "圓形廣場周圍裝設路燈，比較個數與間隔？", a: "一樣" },
+            { q: "封閉道路（如繞著公園一圈），路燈數與間隔數相比？", a: "一樣" }
+        ];
+
+        let currentQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timerInterval;
+        let seconds = 0;
+        let userName = "";
+
+        // 洗牌演算法 (Fisher-Yates Shuffle)
+        function shuffle(array) {
+            let currentIndex = array.length, randomIndex;
+            while (currentIndex != 0) {
+                randomIndex = Math.floor(Math.random() * currentIndex);
+                currentIndex--;
+                [array[currentIndex], array[randomIndex]] = [
+                    array[randomIndex], array[currentIndex]];
+            }
+            return array;
+        }
+
+        function startQuiz() {
+            const nameInput = document.getElementById('username');
+            if (nameInput.value.trim() === "") {
+                alert("請輸入規劃師姓名！");
+                return;
+            }
+            userName = nameInput.value;
+
+            // 準備題目：先洗牌，然後取前 10 題
+            // 由於 rawQuestions 中已經包含了較多 1-4 類型的題目，直接洗牌取前10即可滿足隨機且權重不同的需求
+            currentQuestions = shuffle([...rawQuestions]).slice(0, 10);
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            // 切換畫面
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+
+            // 開始計時
+            seconds = 0;
+            document.getElementById('timer').innerText = seconds;
+            if(timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                seconds++;
+                document.getElementById('timer').innerText = seconds;
+            }, 1000);
+
+            showQuestion();
+        }
+
+        function showQuestion() {
+            const qData = currentQuestions[currentQuestionIndex];
+            document.getElementById('question-text').innerText = qData.q;
+            document.getElementById('question-count').innerText = `題目: ${currentQuestionIndex + 1}/10`;
+        }
+
+        function checkAnswer(selectedOption) {
+            const correctOption = currentQuestions[currentQuestionIndex].a;
+
+            if (selectedOption === correctOption) {
+                score += 10;
+            }
+
+            currentQuestionIndex++;
+
+            if (currentQuestionIndex < 10) {
+                showQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        function endQuiz() {
+            clearInterval(timerInterval);
+            
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            document.getElementById('result-name').innerText = userName;
+            document.getElementById('result-score').innerText = score;
+            document.getElementById('result-time').innerText = seconds;
+        }
+    </script>
+</body>
+</html>
